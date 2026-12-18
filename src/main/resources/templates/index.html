@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title th:text="|${tournamentName} — Arena Control|">Arena Control — E-Sports Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/"><span class="brand-mark"><i></i><i></i><i></i></span><span>ARENA<span class="brand-light">CONTROL</span><small>TOURNAMENT MANAGEMENT</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="nav-link active" href="#overview"><span class="nav-icon">◈</span> Overview <span class="nav-active"></span></a>
+      <a class="nav-link" href="#tournament"><span class="nav-icon">▦</span> Tournament</a>
+      <a class="nav-link" href="#registrations"><span class="nav-icon">♧</span> Registrations <span class="nav-count" th:text="${#lists.size(teams.?[status == 'Pending'])}">0</span></a>
+      <a class="nav-link" href="#matches"><span class="nav-icon">⚔</span> Matches</a>
+      <a class="nav-link" href="#standings"><span class="nav-icon">▤</span> Leaderboard</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="side-label">SYSTEM</div>
+      <div class="system-card"><span class="pulse-dot"></span><div><b>System operational</b><small>All modules available</small></div></div>
+      <div class="profile"><div class="avatar">AD</div><div class="profile-info"><b>Tournament Admin</b><small>Organizer workspace</small></div><span class="profile-menu">•••</span></div>
+    </div>
+  </aside>
+
+  <main class="main-area" id="overview">
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button><div class="breadcrumb">WORKSPACE <span>/</span> <b>OVERVIEW</b></div><div class="top-actions"><span class="top-date" id="todayLabel">TOURNAMENT CONTROL CENTER</span><span class="top-divider"></span><div class="top-avatar">AD</div></div></header>
+    <div class="content-wrap">
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> ORGANIZER DASHBOARD <span class="live-tag"><i></i> SYSTEM LIVE</span></div>
+          <h1>CONTROL THE <em>ARENA.</em></h1><p class="welcome-sub">Your tournament operations, all in one place. Manage teams, schedule matches and track every result.</p>
+        </div>
+        <a class="primary-btn" href="#tournament"><span>＋</span> Configure tournament</a>
+      </section>
+
+      <div class="notice" th:if="${message != null and !#strings.isEmpty(message)}"><span class="notice-icon">✓</span><span th:text="${message}">System message</span><button type="button" class="notice-close" aria-label="Dismiss">×</button></div>
+
+      <section class="hero-card">
+        <div class="hero-grid"></div><div class="hero-content">
+          <div class="hero-kicker"><span class="hero-chip">FEATURED EVENT</span><span class="hero-season">SEASON 2026 / 27</span></div>
+          <div class="hero-title" th:text="${tournamentName}">DIU E-Sports Championship</div>
+          <div class="hero-meta"><span><b class="meta-icon">◉</b><span th:text="${gameTitle}">Valorant</span></span><span><b class="meta-icon">⌁</b><span th:text="${format}">Single Elimination</span></span><span><b class="meta-icon">▣</b> Registration deadline: <strong th:text="${deadline}">2026-12-30</strong></span></div>
+          <div class="hero-bottom"><div class="hero-status"><span class="status-dot"></span> REGISTRATION MANAGEMENT</div><a href="#tournament" class="text-link">VIEW EVENT DETAILS <span>↗</span></a></div>
+        </div><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-emblem">A<span>R</span></div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>TOTAL REGISTERED TEAMS</span><span class="stat-icon violet">♧</span></div><div class="stat-value" th:text="${#lists.size(teams)}">0</div><div class="stat-foot"><span class="stat-foot-label">TEAM ENTRIES</span><span class="stat-foot-muted">Across this event</span></div><div class="stat-line"><i style="width:72%"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>PENDING APPROVAL</span><span class="stat-icon amber">◷</span></div><div class="stat-value" th:text="${#lists.size(teams.?[status == 'Pending'])}">0</div><div class="stat-foot"><span class="stat-foot-label amber-text">NEEDS REVIEW</span><span class="stat-foot-muted">Organizer action</span></div><div class="stat-line amber-line"><i th:style="|width:${#lists.size(teams) == 0 ? 0 : (#lists.size(teams.?[status == 'Pending']) * 100 / #lists.size(teams))}%|"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>SCHEDULED MATCHES</span><span class="stat-icon blue">⚔</span></div><div class="stat-value" th:text="${#lists.size(matches)}">0</div><div class="stat-foot"><span class="stat-foot-label blue-text">FIXTURES</span><span class="stat-foot-muted">Generated matchups</span></div><div class="stat-line blue-line"><i style="width:54%"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span>COMPLETED MATCHES</span><span class="stat-icon green">✓</span></div><div class="stat-value" th:text="${#lists.size(matches.?[completed])}">0</div><div class="stat-foot"><span class="stat-foot-label green-text">RESULTS SAVED</span><span class="stat-foot-muted">Scores recorded</span></div><div class="stat-line green-line"><i th:style="|width:${#lists.size(matches) == 0 ? 0 : (#lists.size(matches.?[completed]) * 100 / #lists.size(matches))}%|"></i></div></article>
+      </section>
+
+      <section class="section-block" id="tournament">
+        <div class="section-heading"><div><div class="eyebrow">EVENT CONFIGURATION</div><h2>Tournament <em>setup</em></h2></div><span class="section-index">01 / CONFIGURE</span></div>
+        <div class="panel setup-panel"><div class="panel-intro"><div class="panel-symbol">▦</div><div><h3>Event details</h3><p>Set the core information participants will see.</p></div><span class="panel-tag">ORGANIZER ONLY</span></div>
+          <form action="/tournament" method="post" class="form-grid">
+            <label class="field field-wide"><span>TOURNAMENT NAME</span><input name="tournamentName" th:value="${tournamentName}" placeholder="e.g. DIU E-Sports Championship" required></label>
+            <label class="field"><span>GAME TITLE</span><input name="gameTitle" th:value="${gameTitle}" placeholder="e.g. Valorant" required></label>
+            <label class="field"><span>COMPETITION FORMAT</span><select name="format"><option th:value="${format}" th:text="${format}">Single Elimination</option><option>Single Elimination</option><option>Round Robin</option></select></label>
+            <label class="field"><span>REGISTRATION DEADLINE</span><input type="date" name="deadline" th:value="${deadline}" required></label>
+            <label class="field"><span>MAXIMUM TEAM CAPACITY</span><input type="number" name="maxTeams" min="2" th:value="${maxTeams}" required></label>
+            <div class="form-submit"><span>Changes will update the event overview.</span><button class="primary-btn" type="submit">Save event details <b>→</b></button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section-block" id="registrations">
+        <div class="section-heading"><div><div class="eyebrow">PARTICIPANT MANAGEMENT</div><h2>Team <em>registrations</em></h2></div><span class="section-index">02 / TEAMS</span></div>
+        <div class="two-column">
+          <div class="panel register-panel"><div class="panel-intro"><div class="panel-symbol purple-symbol">＋</div><div><h3>Register a team</h3><p>Submit a roster for organizer review.</p></div></div>
+            <form action="/teams/register" method="post" class="stack-form">
+              <label class="field"><span>TEAM NAME</span><input name="teamName" placeholder="Enter team name" required></label>
+              <label class="field"><span>TEAM CAPTAIN</span><input name="captain" placeholder="Captain's full name" required></label>
+              <label class="field"><span>PLAYER ROSTER</span><textarea name="players" rows="3" placeholder="Player 1, Player 2, Player 3..." required></textarea><small>Separate player names with commas.</small></label>
+              <button class="primary-btn full-btn" type="submit">Submit registration <b>→</b></button>
+            </form>
+          </div>
+          <div class="panel roster-panel"><div class="panel-intro"><div class="panel-symbol amber-symbol">◷</div><div><h3>Registration overview</h3><p>Current team approval status.</p></div></div>
+            <div class="roster-metric"><div><span>REGISTERED</span><b th:text="${#lists.size(teams)}">0</b></div><div><span>APPROVED</span><b th:text="${#lists.size(teams.?[status == 'Approved'])}">0</b></div><div><span>WAITING</span><b th:text="${#lists.size(teams.?[status == 'Pending'])}">0</b></div></div>
+            <div class="capacity-row"><span>TEAM CAPACITY</span><b><span th:text="${#lists.size(teams)}">0</span> / <span th:text="${maxTeams}">16</span></b></div>
+            <div class="capacity-track"><i th:style="|width:${maxTeams == 0 ? 0 : (#lists.size(teams) * 100 / maxTeams)}%|"></i></div>
+            <div class="capacity-note">Registration slots used</div>
+            <div class="roster-tip"><span>✦</span><p>Review every submission before approving teams for the match schedule.</p></div>
+          </div>
+        </div>
+        <div class="panel table-panel"><div class="table-toolbar"><div><h3>All registered teams</h3><p>Review, approve or manage participant entries.</p></div><div class="table-tools"><label class="search-box"><span>⌕</span><input id="teamSearch" type="search" placeholder="Search teams..."></label><span class="table-total" th:text="|${#lists.size(teams)} TEAMS|">0 TEAMS</span></div></div>
+          <div class="table-scroll"><table><thead><tr><th>TEAM</th><th>CAPTAIN</th><th>PLAYER ROSTER</th><th>STATUS</th><th class="action-head">ACTIONS</th></tr></thead><tbody>
+            <tr th:each="team : ${teams}" class="team-row"><td><div class="team-cell"><span class="team-logo" th:text="${#strings.substring(team.teamName,0,1).toUpperCase()}">T</span><div><b th:text="${team.teamName}">Team name</b><small th:text="|TEAM ID #${team.id}|">TEAM ID #01</small></div></div></td><td th:text="${team.captain}">Captain</td><td class="players-cell" th:text="${team.players}">Players</td><td><span class="status-pill" th:classappend="${team.status == 'Approved' ? ' approved' : (team.status == 'Rejected' ? ' rejected' : ' pending')}" th:text="${team.status}">Pending</span></td><td><div class="action-group">
+              <form th:action="@{/teams/{id}/status(id=${team.id})}" method="post"><input type="hidden" name="status" value="Approved"><button class="icon-action approve-action" title="Approve team" aria-label="Approve">✓</button></form>
+              <form th:action="@{/teams/{id}/status(id=${team.id})}" method="post"><input type="hidden" name="status" value="Rejected"><button class="icon-action reject-action" title="Reject team" aria-label="Reject">×</button></form>
+              <form th:action="@{/teams/{id}/delete(id=${team.id})}" method="post" class="delete-form"><button class="icon-action delete-action" title="Delete team" aria-label="Delete">⌫</button></form>
+            </div></td></tr>
+            <tr th:if="${#lists.isEmpty(teams)}"><td colspan="5"><div class="empty-state"><span>♧</span><b>No teams registered yet</b><small>New team submissions will appear here.</small></div></td></tr>
+          </tbody></table></div>
+        </div>
+      </section>
+
+      <section class="section-block" id="matches">
+        <div class="section-heading"><div><div class="eyebrow">COMPETITION OPERATIONS</div><h2>Match <em>center</em></h2></div><span class="section-index">03 / FIXTURES</span></div>
+        <div class="match-control panel"><div><div class="panel-symbol blue-symbol">⚔</div><div class="match-control-copy"><h3>Generate match schedule</h3><p>Create fixtures using the currently approved teams.</p></div></div><form action="/schedule" method="post"><button class="primary-btn" type="submit">Generate fixtures <b>↗</b></button></form></div>
+        <div class="match-grid" th:if="${!#lists.isEmpty(matches)}">
+          <article class="match-card" th:each="match, iter : ${matches}"><div class="match-card-top"><span class="match-number" th:text="|MATCH ${#numbers.formatInteger(iter.count,2)}|">MATCH 01</span><span class="match-state" th:classappend="${match.completed ? ' finished' : ' upcoming'}"><i></i><span th:text="${match.completed ? 'COMPLETED' : 'UPCOMING'}">UPCOMING</span></span></div>
+            <div class="versus-row"><div class="versus-team"><span class="versus-logo" th:text="${#strings.substring(match.teamA.teamName,0,1).toUpperCase()}">A</span><b th:text="${match.teamA.teamName}">Team A</b></div><div class="score-box"><strong th:text="${match.completed ? match.scoreA : '—'}">—</strong><small>VS</small><strong th:text="${match.completed ? match.scoreB : '—'}">—</strong></div><div class="versus-team right-team"><span class="versus-logo" th:text="${#strings.substring(match.teamB.teamName,0,1).toUpperCase()}">B</span><b th:text="${match.teamB.teamName}">Team B</b></div></div>
+            <div class="match-winner" th:if="${match.completed}"><span>WINNER</span><b th:text="${match.winner()}">Winner</b></div>
+            <form th:unless="${match.completed}" th:action="@{/matches/{id}/score(id=${match.id})}" method="post" class="score-form"><label><span>SCORE A</span><input type="number" min="0" name="scoreA" placeholder="0" required></label><span class="score-dash">—</span><label><span>SCORE B</span><input type="number" min="0" name="scoreB" placeholder="0" required></label><button type="submit" class="score-save">Save result</button></form>
+          </article>
+        </div>
+        <div class="panel empty-match" th:if="${#lists.isEmpty(matches)}"><div class="empty-state"><span>⚔</span><b>No fixtures generated</b><small>Approve at least two teams, then generate the match schedule.</small></div></div>
+      </section>
+
+      <section class="section-block" id="standings">
+        <div class="section-heading"><div><div class="eyebrow">COMPETITIVE RANKINGS</div><h2>Event <em>leaderboard</em></h2></div><span class="section-index">04 / RANKINGS</span></div>
+        <div class="panel standings-panel"><div class="table-toolbar"><div><h3>Team standings</h3><p>Rankings update automatically after match results are saved.</p></div><span class="live-tag"><i></i> LIVE STANDINGS</span></div>
+          <div class="table-scroll"><table class="standings-table"><thead><tr><th>RANK</th><th>TEAM</th><th>PLAYED</th><th>WINS</th><th>LOSSES</th><th>POINTS</th></tr></thead><tbody>
+            <tr th:each="standing, iter : ${standings}"><td><span class="rank-number" th:text="|#${iter.count < 10 ? '0' : ''}${iter.count}|">#01</span></td><td><div class="team-cell"><span class="team-logo rank-logo" th:text="${#strings.substring(standing.teamName,0,1).toUpperCase()}">T</span><b th:text="${standing.teamName}">Team</b></div></td><td th:text="${standing.played}">0</td><td class="win-number" th:text="${standing.wins}">0</td><td th:text="${standing.losses}">0</td><td><span class="points-value" th:text="${standing.points}">0</span></td></tr>
+            <tr th:if="${#lists.isEmpty(standings)}"><td colspan="6"><div class="empty-state"><span>▤</span><b>Leaderboard is waiting</b><small>Approved teams and completed match results will appear here.</small></div></td></tr>
+          </tbody></table></div>
+        </div>
+      </section>
+      <footer class="footer"><span><b>ARENA CONTROL</b> <i>·</i> E-SPORTS TOURNAMENT MANAGEMENT</span><span>BUILT FOR COMPETITION <b class="footer-mark">◆</b></span></footer>
+    </div>
+  </main>
+</div>
+<script src="/js/dashboard.js"></script>
+</body></html>
